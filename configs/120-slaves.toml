@@ -1,0 +1,25 @@
+[network]
+interface = "eth1"
+backend = "raw"
+
+[runtime]
+cpu = 3
+fifo_priority = 80
+mlock = true
+
+[simulation]
+slave_count = 120
+station_base = 1010
+device_profile = "tm3"
+processing_time_ns = 0
+pdo_bytes = 32
+eeprom_bytes = 2048
+logical_output_base = 0x01000000
+logical_output_bytes = 120
+logical_output_slaves = 120
+logical_input_base = 0x02000000
+logical_input_bytes = 120
+logical_input_slaves = 120
+logical_diag_base = 0x00080000
+logical_diag_bytes = 120
+logical_diag_slaves = 120

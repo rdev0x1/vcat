@@ -1,0 +1,8 @@
+build/
+*.o
+*.a
+*.so
+*.pcap
+*.pcapng
+*.log
+__pycache__/
