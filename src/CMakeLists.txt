@@ -16,3 +16,6 @@ target_link_libraries(vcat PRIVATE
   vcat_sim
   vcat_net
   vcat_timing)
+
+install(TARGETS vcat
+  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}")

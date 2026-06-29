@@ -32,6 +32,28 @@ cmake -S . -B build -DVCAT_ENABLE_XDP=ON
 cmake --build build
 ```
 
+## Debian Package
+
+Build and test a Debian binary package:
+
+```sh
+./scripts/build-deb.sh
+```
+
+The generated package is written under `build-deb/`, for example:
+
+```text
+build-deb/vcat_0.1.0_amd64.deb
+```
+
+Installed paths:
+
+- `/usr/bin/vcat`
+- `/etc/vcat/*.toml`
+- `/usr/share/vcat/scripts`
+- `/usr/share/vcat/tools`
+- `/usr/share/doc/vcat`
+
 ## Run
 
 Raw socket mode needs `CAP_NET_RAW` or root:
