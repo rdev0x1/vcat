@@ -1,0 +1,57 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build, test, and package
+    runs-on: ubuntu-24.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install build dependencies
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            build-essential \
+            cmake \
+            dpkg-dev
+
+      - name: Build tests and Debian package
+        run: ./scripts/build-deb.sh
+
+      - name: Inspect Debian package
+        run: |
+          dpkg-deb -I build-deb/*.deb
+          dpkg-deb -c build-deb/*.deb
+
+      - name: Smoke test Debian package
+        run: |
+          deb=$(find build-deb -maxdepth 1 -name '*.deb' -print -quit)
+          test -n "$deb"
+          dpkg-deb -I "$deb" conffiles | grep -Fx /etc/vcat/minimal.toml
+          dpkg-deb -I "$deb" conffiles | grep -Fx /etc/vcat/120-slaves.toml
+          dpkg-deb -I "$deb" conffiles | grep -Fx /etc/vcat/captured-9-slaves.toml
+          rm -rf /tmp/vcat-deb-root
+          mkdir -p /tmp/vcat-deb-root
+          dpkg-deb -x "$deb" /tmp/vcat-deb-root
+          /tmp/vcat-deb-root/usr/bin/vcat --help
+          test -x /tmp/vcat-deb-root/usr/bin/vcat
+          test -f /tmp/vcat-deb-root/etc/vcat/120-slaves.toml
+          test -x /tmp/vcat-deb-root/usr/share/vcat/tools/gen-slaves.py
+
+      - name: Upload Debian package
+        uses: actions/upload-artifact@v4
+        with:
+          name: vcat-deb
+          path: build-deb/*.deb
+          if-no-files-found: error
+          retention-days: 14
